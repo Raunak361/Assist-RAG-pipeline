@@ -1,4 +1,4 @@
-# 🤖 Assist — AI-Powered Retrieval-Augmented Generation
+#  Assist   AI-Powered RAG
 
 <p align="center">
   <strong>Chat with your documents. Get intelligent answers backed by context.</strong>
@@ -24,14 +24,14 @@ The application combines semantic search, vector embeddings, and LLM-powered gen
 
 ## ✨ Features
 
-- 📄 **PDF Upload:** Upload PDF documents through a REST API.
-- ✂️ **Text Chunking:** Split extracted document text into smaller overlapping chunks.
-- 🧠 **Embedding Generation:** Generate vector embeddings using Google's Gemini embedding model.
-- 🗄️ **Persistent Storage:** Store document chunks and embeddings in PostgreSQL using pgvector.
-- 🔍 **Semantic Search:** Retrieve relevant document chunks using cosine similarity.
-- 🤖 **AI-Powered Answers:** Generate contextual responses using Gemini.
-- 📚 **Source Attribution:** Return retrieved document chunks alongside generated answers.
-- ⚡ **REST API:** Expose functionality through FastAPI endpoints.
+-  **PDF Upload:** Upload PDF documents through a REST API.
+- ️ **Text Chunking:** Split extracted document text into smaller overlapping chunks.
+-  **Embedding Generation:** Generate vector embeddings using Google's Gemini embedding model.
+- ️ **Persistent Storage:** Store document chunks and embeddings in PostgreSQL using pgvector.
+-  **Semantic Search:** Retrieve relevant document chunks using cosine similarity.
+-  **AI-Powered Answers:** Generate contextual responses using Gemini.
+-  **Source Attribution:** Return retrieved document chunks alongside generated answers.
+-  **REST API:** Expose functionality through FastAPI endpoints.
 
 ## 🏗️ Architecture
 
