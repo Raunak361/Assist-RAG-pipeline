@@ -1,29 +1,34 @@
-from app.services.similarity_service import cosine_similarity
+from pgvector import Vector
+
+from app.core.database import get_connection
 
 
-def search_chunks(
-    query_embedding: list[float],
-    chunks: list[dict],
-    top_k: int = 3
-) -> list[dict]:
+def search_chunks(query_embedding: list[float], top_k: int = 3):
+    query = """
+        SELECT
+            content,
+            filename,
+            1 - (embedding <=> %s) AS score
+        FROM document_chunks
+        ORDER BY embedding <=> %s
+        LIMIT %s
+    """
 
-    results = []
+    query_vector = Vector(query_embedding)
 
-    for chunk in chunks:
-        score = cosine_similarity(
-            query_embedding,
-            chunk["embedding"]
-        )
+    with get_connection() as conn:
+        with conn.cursor() as cursor:
+            cursor.execute(
+                query,
+                (query_vector, query_vector, top_k)
+            )
+            rows = cursor.fetchall()
 
-        results.append({
-            "document": chunk["text"],
-            "filename": chunk["filename"],
-            "score": score
-        })
-
-    results.sort(
-        key=lambda result: result["score"],
-        reverse=True
-    )
-
-    return results[:top_k]
+    return [
+        {
+            "document": row[0],
+            "filename": row[1],
+            "score": float(row[2])
+        }
+        for row in rows
+    ]

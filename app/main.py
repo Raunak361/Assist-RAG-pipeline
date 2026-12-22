@@ -1,24 +1,14 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, UploadFile, File, HTTPException
 from pydantic import BaseModel
-
+from pypdf.errors import PdfReadError
 
 from app.services.gemini_service import generate_response
-
 from app.services.embedding_service import generate_embedding
 from app.services.retrieval_service import search_chunks
 from app.services.generation_service import generate_answer
-
-from fastapi import UploadFile, File, HTTPException
-from pypdf.errors import PdfReadError
 from app.services.pdf_service import extract_text
-
 from app.services.chunking_service import split_text
-
 from app.services.storage_service import store_chunk
-from app.services.embedding_service import generate_embedding
-
-from app.services.storage_service import get_chunks
-from app.services.retrieval_service import search_chunks
 
 
 app = FastAPI(
@@ -64,16 +54,10 @@ def embed(request: ChatRequest):
 @app.post("/search")
 def search(request: ChatRequest):
 
-    documents = [
-        "Employees receive 20 days of annual leave.",
-        "The company provides health insurance.",
-        "Employees can work remotely on Fridays.",
-        "The office cafeteria serves lunch."
-    ]
+    query_embedding = generate_embedding(request.message)
 
     results = search_chunks(
-        query=request.message,
-        documents=documents,
+        query_embedding=query_embedding,
         top_k=3
     )
 
@@ -82,23 +66,18 @@ def search(request: ChatRequest):
 @app.post("/ask")
 def ask(request: ChatRequest):
 
-    chunks = get_chunks()
+    query_embedding = generate_embedding(request.message)
 
-    if not chunks:
+    results = search_chunks(
+        query_embedding=query_embedding,
+        top_k=3
+    )
+
+    if not results:
         raise HTTPException(
             status_code=400,
             detail="Upload a PDF first"
         )
-
-    query_embedding = generate_embedding(
-        request.message
-    )
-
-    results = search_chunks(
-        query_embedding=query_embedding,
-        chunks=chunks,
-        top_k=3
-    )
 
     documents = [
         result["document"]
@@ -127,16 +106,20 @@ async def upload_pdf(file: UploadFile = File(...)):
     try:
         pdf_bytes = await file.read()
         text = extract_text(pdf_bytes)
+
     except PdfReadError:
         raise HTTPException(
             status_code=400,
             detail="Invalid or unreadable PDF"
         )
+
     finally:
         await file.close()
 
     chunks = split_text(text)
+
     for chunk in chunks:
+
         embedding = generate_embedding(chunk)
 
         store_chunk(
@@ -146,8 +129,8 @@ async def upload_pdf(file: UploadFile = File(...)):
         )
 
     return {
-    "filename": file.filename,
-    "total_characters": len(text),
-    "total_chunks": len(chunks),
-    "message": "PDF processed and embeddings stored"
-}
+        "filename": file.filename,
+        "total_characters": len(text),
+        "total_chunks": len(chunks),
+        "message": "PDF processed and embeddings stored"
+    }

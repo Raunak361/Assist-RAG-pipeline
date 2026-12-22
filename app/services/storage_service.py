@@ -1,17 +1,17 @@
-stored_chunks = []
+from pgvector import Vector
+
+from app.core.database import get_connection
 
 
-def store_chunk(
-    text: str,
-    embedding: list[float],
-    filename: str
-):
-    stored_chunks.append({
-        "text": text,
-        "embedding": embedding,
-        "filename": filename
-    })
+def store_chunk(text: str, embedding: list[float], filename: str):
+    query = """
+        INSERT INTO document_chunks (content, embedding, filename)
+        VALUES (%s, %s, %s)
+    """
 
-
-def get_chunks():
-    return stored_chunks
+    with get_connection() as conn:
+        with conn.cursor() as cursor:
+            cursor.execute(
+                query,
+                (text, Vector(embedding), filename)
+            )
