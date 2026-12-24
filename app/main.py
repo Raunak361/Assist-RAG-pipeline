@@ -79,14 +79,12 @@ def ask(request: ChatRequest):
             detail="Upload a PDF first"
         )
 
-    documents = [
-        result["document"]
-        for result in results
-    ]
+    
+
 
     answer = generate_answer(
         question=request.message,
-        documents=documents
+        documents=results
     )
 
     return {
@@ -96,6 +94,9 @@ def ask(request: ChatRequest):
     }
 @app.post("/upload")
 async def upload_pdf(file: UploadFile = File(...)):
+
+    
+    filename = file.filename
 
     if file.content_type != "application/pdf":
         raise HTTPException(
@@ -116,21 +117,13 @@ async def upload_pdf(file: UploadFile = File(...)):
     finally:
         await file.close()
 
-    chunks = split_text(text)
+    chunks = split_text(text,filename=filename)
 
-    for chunk in chunks:
-
-        embedding = generate_embedding(chunk)
-
-        store_chunk(
-            text=chunk,
-            embedding=embedding,
-            filename=file.filename
-        )
+    store_chunk(chunks)
 
     return {
         "filename": file.filename,
-        "total_characters": len(text),
+        "total_pages": len(text),
         "total_chunks": len(chunks),
         "message": "PDF processed and embeddings stored"
     }

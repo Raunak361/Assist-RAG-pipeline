@@ -2,8 +2,19 @@ from app.services.gemini_service import client
 from app.core.config import settings
 
 
-def generate_answer(question: str, documents: list[str]) -> str:
-    context = "\n".join(documents)
+def generate_answer(question: str, documents: list[dict]) -> str:
+
+    context = "\n".join(
+        document["document"]
+        for document in documents
+    )
+
+    
+
+    page_number = "from page number " + ", ".join(
+    str(i["page_number"]) for i in documents
+)
+    
 
     prompt = f"""
 You are a question-answering assistant.
@@ -28,4 +39,4 @@ Answer:
         contents=prompt
     )
 
-    return response.text
+    return f"{response.text}\nFile name = {documents[0]['filename']}\n{page_number}"

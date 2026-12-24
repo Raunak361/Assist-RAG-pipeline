@@ -1,24 +1,29 @@
 def split_text(
-    text: str,
+    text: list,
     chunk_size: int = 500,
-    overlap: int = 100
-) -> list[str]:
+    overlap: int = 100,
+    filename:str = ""
+) -> list[dict]:
 
     if chunk_size <= 0 or not 0 <= overlap < chunk_size:
         raise ValueError("Invalid chunk size or overlap")
 
     chunks = []
-    start = 0
+    page_number = 0
+    
 
-    while start < len(text):
-        end = start + chunk_size
+    for page in text:
+        start = 0
+        page_number += 1
+        while start < len(page):
+           
+            end = start + chunk_size
 
-        chunk = text[start:end]
-        chunks.append(chunk)
+            chunk = page[start:end]
+            chunks.append({"chunk":chunk,"page_number":page_number,"filename":filename})
 
-        if end >= len(text):
-            break
+            if end >= len(page):
+                break
 
-        start = end - overlap
-
+            start = end - overlap
     return chunks

@@ -13,4 +13,4 @@ def extract_text(pdf_bytes: bytes) -> str:
         if page_text:
             text.append(page_text)
 
-    return "\n".join(text)
+    return text

@@ -5,14 +5,19 @@ from app.core.database import get_connection
 
 def search_chunks(query_embedding: list[float], top_k: int = 3):
     query = """
+    SELECT *
+    FROM (
         SELECT
             content,
             filename,
-            1 - (embedding <=> %s) AS score
+            1 - (embedding <=> %s::vector) AS score,
+            page_number
         FROM document_chunks
-        ORDER BY embedding <=> %s
-        LIMIT %s
-    """
+    ) AS results
+    WHERE score > %s
+    ORDER BY score DESC
+    LIMIT %s
+"""
 
     query_vector = Vector(query_embedding)
 
@@ -20,7 +25,7 @@ def search_chunks(query_embedding: list[float], top_k: int = 3):
         with conn.cursor() as cursor:
             cursor.execute(
                 query,
-                (query_vector, query_vector, top_k)
+                (query_vector,0.6, top_k)
             )
             rows = cursor.fetchall()
 
@@ -28,7 +33,8 @@ def search_chunks(query_embedding: list[float], top_k: int = 3):
         {
             "document": row[0],
             "filename": row[1],
-            "score": float(row[2])
+            "score": float(row[2]),
+            "page_number":row[3]
         }
         for row in rows
     ]
