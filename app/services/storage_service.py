@@ -6,8 +6,8 @@ from app.services.embedding_service import generate_embedding
 
 def store_chunk(chunks:[dict]):
     query = """
-        INSERT INTO document_chunks (content, embedding, filename,page_number)
-        VALUES (%s, %s, %s,%s)
+        INSERT INTO document_chunks (content, embedding, filename,page_number,document_id)
+        VALUES (%s, %s, %s,%s,%s)
     """
     for chunk in chunks:
         embedding = Vector(generate_embedding(chunk["chunk"]))
@@ -16,5 +16,5 @@ def store_chunk(chunks:[dict]):
             with conn.cursor() as cursor:
                 cursor.execute(
                     query,
-                    (chunk["chunk"], embedding, chunk["filename"],chunk["page_number"])
+                    (chunk["chunk"], embedding, chunk["filename"],chunk["page_number"],chunk["document_id"])
                 )

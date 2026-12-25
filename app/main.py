@@ -10,6 +10,10 @@ from app.services.pdf_service import extract_text
 from app.services.chunking_service import split_text
 from app.services.storage_service import store_chunk
 
+import uuid
+
+
+
 
 app = FastAPI(
     title="Assist",
@@ -95,7 +99,7 @@ def ask(request: ChatRequest):
 @app.post("/upload")
 async def upload_pdf(file: UploadFile = File(...)):
 
-    
+    document_id = str(uuid.uuid4())
     filename = file.filename
 
     if file.content_type != "application/pdf":
@@ -117,7 +121,7 @@ async def upload_pdf(file: UploadFile = File(...)):
     finally:
         await file.close()
 
-    chunks = split_text(text,filename=filename)
+    chunks = split_text(text,filename=filename,document_id = document_id)
 
     store_chunk(chunks)
 
